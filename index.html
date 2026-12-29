@@ -94,7 +94,8 @@
   .halla b { display: block; font-size: 19px; color: var(--orange-dk); font-weight: 400; }
   .halla span { display: block; font-size: 14px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
   .halla a { color: var(--orange-dk); font-weight: 700; white-space: nowrap; }
-  #closed .halla { margin: 0 20px 20px; }
+  #before .halla { margin: 20px 20px 0; }
+  #before .halla b { font-size: clamp(16px, 4.8vw, 19px); word-break: keep-all; }
   .ship-tip .ok { width: 100%; margin-top: 18px; padding: 15px; font-size: 19px; }
   .tip p { margin: 0; padding: 20px; font-size: 16px; line-height: 1.6; text-align: center; word-break: keep-all; }
   @supports not selector(:popover-open) { [popover] { display: none; } }   /* popover 없는 브라우저: 안내 창이 페이지 맨 아래에 그냥 보이지 않게 */
@@ -150,6 +151,7 @@
   .card .ship a { color: var(--orange-dk); }
   .home { background: var(--orange); border-radius: 22px; padding: 16px; width: 100%; max-width: 360px; box-shadow: 0 6px 0 var(--orange-dk); color: #fff; font-size: 18px; border: 0; cursor: pointer; }
   body.done #order { display: none; } body.done #done { display: flex; }
+  .item.sold { opacity: .5; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -212,7 +214,7 @@
     <input type="text" name="address" placeholder="받는 분 주소 (주소 찾기를 눌러 주세요)" readonly required>
     <input type="text" name="address2" placeholder="상세 주소 (동·호수)" maxlength="60" autocomplete="off">
     <textarea name="memo" placeholder="요청사항 (선택) 예) 문 앞에 놓아 주세요" maxlength="200"></textarea>
-    <p class="memo-note">감귤은 날씨와 수확 일정에 맞춰 순서대로 보내드리고 있어요. 요청사항에 받으실 날짜를 적어 주셔도 맞춰 드리기 어려운 점 양해 부탁드려요.</p>
+    <p class="memo-note">한라봉은 날씨와 수확 일정에 맞춰 순서대로 보내드리고 있어요. 요청사항에 받으실 날짜를 적어 주셔도 맞춰 드리기 어려운 점 양해 부탁드려요.</p>
     <div class="qty">
       <span class="label">수량</span>
       <div class="ctl">
@@ -260,14 +262,13 @@
 <!-- 첫 화면 주문 안내. 내용 바뀌면 문구만 고치고, 필요 없어지면 이 블록과 아래 showPopover 한 줄 삭제 -->
 <div popover id="ship" class="tip ship-tip">
   <div class="body">
-    <div class="ask"><b class="jua">송*욱 님, 연락 부탁드려요</b><span>10월 23일(금) 입금해 주셨는데 주문서가 없어요. 아래 버튼으로 받는 분 정보를 알려 주세요.</span></div>
     <img src="img/pair.png" alt="">
     <h3 class="jua">주문 전에 확인해 주세요</h3>
     <div class="note">
       <p>주문 후 <b>2~5일 안에</b> 보내드려요.</p>
       <p>입금 계좌번호는 <b>주문을 마치면</b> 다음 화면에 나와요.</p>
       <hr>
-      <div class="halla"><img src="img/orange.png" alt=""><div><b class="jua">1월에 한라봉으로 만나요!</b><span>배송이 늦거나 궁금한 점, 한라봉 소식도 편하게 물어봐 주세요</span></div></div>
+      <div class="halla"><img src="img/orange.png" alt=""><div><b class="jua">한라봉 주문을 시작했어요!</b><span>배송이 늦거나 궁금한 점은 편하게 물어봐 주세요</span></div></div>
       <div class="go"><a class="jua" href="https://www.instagram.com/jeju_yy2ne/">인스타 DM</a><a class="jua" href="sms:01068885277">문자 보내기</a></div>
     </div>
     <button type="button" class="submit ok jua" popovertarget="ship" popovertargetaction="hide">확인했어요</button>
@@ -275,10 +276,14 @@
 </div>
 
 <!-- 준비된 수량이 다 팔리면 열리는 안내 창 (재고 탭 '총 판매 수량' 기준) -->
+<div popover id="before" class="tip">
+  <h3 class="jua">한라봉 주문 안내<button type="button" popovertarget="before" popovertargetaction="hide" aria-label="닫기">×</button></h3>
+  <div class="halla"><img src="img/orange.png" alt=""><div><b class="jua">1월 15일(금) 오전 9시 시작</b><span>5kg 25,000원 · 10kg 35,000원</span></div></div>
+  <p>그때 이 페이지에서 주문하실 수 있어요.<br>소식은 인스타 <a href="https://www.instagram.com/jeju_yy2ne/">@jeju_yy2ne</a> 에서도 알려드릴게요.</p>
+</div>
 <div popover id="closed" class="tip">
   <h3 class="jua">주문 마감<button type="button" popovertarget="closed" popovertargetaction="hide" aria-label="닫기">×</button></h3>
-  <p>올해 귤 주문은 <b>11월 22일</b>에 마감했어요.<br>찾아주셔서 정말 감사합니다!</p>
-  <div class="halla"><img src="img/orange.png" alt=""><div><b class="jua">1월에 한라봉으로 만나요!</b><span>새콤달콤 한라봉 소식은 인스타 <a href="https://www.instagram.com/jeju_yy2ne/">@jeju_yy2ne</a> 에서 알려드릴게요</span></div></div>
+  <p>올해 한라봉 주문을 마감했어요.<br>찾아주셔서 정말 감사합니다!</p>
 </div>
 <div popover id="soldout" class="tip">
   <h3 class="jua">판매 완료<button type="button" popovertarget="soldout" popovertargetaction="hide" aria-label="닫기">×</button></h3>
@@ -308,13 +313,15 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbxp5WRsN4Fp7ckoolRQMujKjvYyS2Tcv097gAmzfzJeaApfny6n_UJqAOIBNKVbQNuv/exec";
 const ACCOUNT = "농협 351-1068-4636-63 장숙향";          // 무통장 입금 계좌
 const ITEMS = [   // 판매 안 하는 품목은 앞에 // 붙여서 숨김
-  // { id: "hallabong", name: "한라봉 3kg", price: 0, months: [2],        img: "img/orange.png", bg: "#ffe8d0" },
+  { id: "halla5",    name: "한라봉 5kg",  price: 25000, months: [1,2], img: "img/orange.png", bg: "#ffe8d0" },
+  { id: "halla10",   name: "한라봉 10kg", price: 35000, months: [1,2], img: "img/orange.png", bg: "#ffe8d0" },
   // { id: "peach",     name: "복숭아 2kg", price: 0, months: [6],        color: "#f7a1b5", bg: "#ffe3ea" },
   // { id: "dragon",    name: "레드용과 2kg", price: 0, months: [7,8,9,10], img: "img/dragon.png", bg: "#fde0ec" },
   // { id: "tangerine", name: "감귤 10kg",  price: 30000, months: [11,12], color: "#f8b53a", bg: "#fff3c4" },
-  { id: "mixed",     name: "감귤 혼합과 10kg", tip: "tip-mixed", price: 20000, months: [11,12], color: "#f8b53a", bg: "#fff3c4" },
+  // { id: "mixed",     name: "감귤 혼합과 10kg", tip: "tip-mixed", price: 20000, months: [11,12], color: "#f8b53a", bg: "#fff3c4" },
 ];
-const CLOSE_AT = new Date("2026-11-22T12:00:00+09:00");   // 이 시각부터 주문 마감 (11월 22일 낮 12시에 조기 마감). 서버 Code.gs CLOSE_AT도 같이 바꿈
+const OPEN_AT = new Date("2027-01-15T09:00:00+09:00");   // 이 시각부터 주문 시작. 서버 Code.gs OPEN_AT도 같이 바꿈
+const CLOSE_AT = null;   // 마감일 미정. 정해지면 new Date("2027-..T..:00+09:00"). 서버 Code.gs CLOSE_AT도 같이 바꿈
 // ==================================
 
 // 화면 기록: 손님이 어디까지 했는지·화면 오류를 모아 서버 "화면기록" 탭으로 (주문 요청이 서버까지 못 간 경우도 보이게)
@@ -423,15 +430,34 @@ const soldOut = (closed = false) => {   // closed: 주문 마감 날짜가 지�
   btn.disabled = true; btn.textContent = closed ? "주문 마감" : "판매 완료"; track(closed ? "주문 마감" : "판매 완료");
   document.getElementById(closed ? "closed" : "soldout").showPopover?.();
 };
-if (new Date() >= CLOSE_AT) soldOut(true);
+if (CLOSE_AT && new Date() >= CLOSE_AT) soldOut(true);
+const wait = OPEN_AT - Date.now();
+if (wait > 0) {   // 주문 시작 전: 버튼을 막고, 화면을 켜 둔 채 시작 시각이 되면 풀어 줌
+  const btn = document.getElementById("submit"), label = btn.innerHTML;
+  btn.disabled = true; btn.textContent = "1월 15일 오전 9시 시작"; track("시작 전");
+  document.getElementById("before").showPopover?.();
+  if (wait < 2 ** 31) setTimeout(() => { btn.disabled = false; btn.innerHTML = label; document.getElementById("before").hidePopover?.(); }, wait);
+}
+// 한 품목만 품절이면 그 카드만 막고 남은 품목을 골라 줌
+const markSold = () => ITEMS.forEach(it => {
+  const radio = form.querySelector(`[name=item][value=${it.id}]`);
+  if (left[it.name] !== 0 || radio.disabled) return;
+  radio.disabled = true; radio.closest(".item").classList.add("sold");
+  radio.closest(".item").querySelector(".season").textContent = "품절";
+  if (radio.checked) { radio.checked = false; const next = form.querySelector("[name=item]:not(:disabled)"); if (next) next.checked = true; }
+});
 fetch(API_URL).then(r => r.json()).then(({ items }) => {
   items.forEach(it => { if (it.left !== null) left[it.name] = it.left; });
+  markSold();
   if (ITEMS.every(it => left[it.name] === 0)) soldOut();
 }).catch(() => {});
 // 남은 수량보다 많이 주문 → 0이면 판매 완료 창, 아니면 몇 박스까지 되는지 안내
 const overStock = (name, boxes) => {
   if (!(name in left) || boxes <= left[name]) return false;
-  if (left[name] === 0) soldOut(); else alert(`지금 ${left[name]}박스까지 주문할 수 있어요. 수량을 줄여 주세요.`);
+  markSold();
+  if (ITEMS.every(it => left[it.name] === 0)) soldOut();
+  else if (left[name] === 0) alert(`${name}은 방금 품절됐어요. 다른 상품을 골라 주세요.`);
+  else alert(`지금 ${left[name]}박스까지 주문할 수 있어요. 수량을 줄여 주세요.`);
   return true;
 };
 
@@ -502,6 +528,7 @@ send.onclick = async () => {
     const m = text.match(/soldout:(\d+)/);   // 그 사이 다른 주문으로 수량이 줄어든 경우
     if (m) { left[order.item] = +m[1]; overStock(order.item, boxes); return; }
     if (/closed/.test(text)) { soldOut(true); return; }   // 화면을 열어 둔 채 마감 시각이 지남
+    if (/early/.test(text)) { alert("한라봉 주문은 1월 15일 오전 9시부터 받아요."); return; }   // 손님 기기 시계가 빠른 경우
     alert(/dup/.test(text) ? "방금 같은 번호로 주문이 들어왔어요. 1분 뒤에 다시 시도해 주세요."
                            : "주문이 접수되지 않았어요. 입력 내용을 확인하고 다시 시도해 주세요.");
     return;
