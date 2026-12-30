@@ -278,8 +278,8 @@
 <!-- 준비된 수량이 다 팔리면 열리는 안내 창 (재고 탭 '총 판매 수량' 기준) -->
 <div popover id="before" class="tip">
   <h3 class="jua">한라봉 주문 안내<button type="button" popovertarget="before" popovertargetaction="hide" aria-label="닫기">×</button></h3>
-  <div class="halla"><img src="img/orange.png" alt=""><div><b class="jua">1월 15일(금) 오전 9시 시작</b><span>5kg 25,000원 · 10kg 35,000원</span></div></div>
-  <p>그때 이 페이지에서 주문하실 수 있어요.<br>소식은 인스타 <a href="https://www.instagram.com/jeju_yy2ne/">@jeju_yy2ne</a> 에서도 알려드릴게요.</p>
+  <div class="halla"><img src="img/orange.png" alt=""><div><b class="jua">한라봉을 준비하고 있어요</b><span>판매 일정과 가격은 정해지는 대로 알려드릴게요</span></div></div>
+  <p>소식은 인스타 <a href="https://www.instagram.com/jeju_yy2ne/">@jeju_yy2ne</a> 에서 확인해 주세요.</p>
 </div>
 <div popover id="closed" class="tip">
   <h3 class="jua">주문 마감<button type="button" popovertarget="closed" popovertargetaction="hide" aria-label="닫기">×</button></h3>
@@ -320,7 +320,7 @@ const ITEMS = [   // 판매 안 하는 품목은 앞에 // 붙여서 숨김
   // { id: "tangerine", name: "감귤 10kg",  price: 30000, months: [11,12], color: "#f8b53a", bg: "#fff3c4" },
   // { id: "mixed",     name: "감귤 혼합과 10kg", tip: "tip-mixed", price: 20000, months: [11,12], color: "#f8b53a", bg: "#fff3c4" },
 ];
-const OPEN_AT = new Date("2027-01-15T09:00:00+09:00");   // 이 시각부터 주문 시작. 서버 Code.gs OPEN_AT도 같이 바꿈
+const OPEN_AT = null;   // null = 판매 보류 (버튼 막고 카드 가격 숨김). 정해지면 new Date("2027-01-15T09:00:00+09:00")처럼 넣고 #before 문구도 고침. 서버 Code.gs OPEN_AT도 같이 바꿈
 const CLOSE_AT = null;   // 마감일 미정. 정해지면 new Date("2027-..T..:00+09:00"). 서버 Code.gs CLOSE_AT도 같이 바꿈
 // ==================================
 
@@ -355,7 +355,7 @@ document.getElementById("items").innerHTML = ITEMS.map((it, i) => `
     ${it.tip ? `<button type="button" class="i item-i" popovertarget="${it.tip}" aria-label="${it.name} 설명">?</button>` : ""}
     <div class="icon" style="background:${it.bg}">${it.img ? `<img src="${it.img}" alt="" width="40" height="40" style="object-fit:contain">` : fruitSvg(it.color)}</div>
     <div class="name">${it.name}</div>
-    <div class="price">${it.price ? won(it.price) : "[가격]원"}</div>
+    <div class="price">${OPEN_AT ? won(it.price) : "가격 준비 중"}</div>
     <div class="tags"><span class="season ${it.months.includes(month) ? "now" : ""}">${seasonLabel(it.months)}</span>${it.note ? `<span class="season">${it.note}</span>` : ""}</div>
   </label>`).join("");
 
@@ -431,10 +431,10 @@ const soldOut = (closed = false) => {   // closed: 주문 마감 날짜가 지�
   document.getElementById(closed ? "closed" : "soldout").showPopover?.();
 };
 if (CLOSE_AT && new Date() >= CLOSE_AT) soldOut(true);
-const wait = OPEN_AT - Date.now();
+const wait = OPEN_AT ? OPEN_AT - Date.now() : Infinity;
 if (wait > 0) {   // 주문 시작 전: 버튼을 막고, 화면을 켜 둔 채 시작 시각이 되면 풀어 줌
   const btn = document.getElementById("submit"), label = btn.innerHTML;
-  btn.disabled = true; btn.textContent = "1월 15일 오전 9시 시작"; track("시작 전");
+  btn.disabled = true; btn.textContent = "판매 준비 중"; track("시작 전");
   document.getElementById("before").showPopover?.();
   if (wait < 2 ** 31) setTimeout(() => { btn.disabled = false; btn.innerHTML = label; document.getElementById("before").hidePopover?.(); }, wait);
 }
@@ -528,7 +528,7 @@ send.onclick = async () => {
     const m = text.match(/soldout:(\d+)/);   // 그 사이 다른 주문으로 수량이 줄어든 경우
     if (m) { left[order.item] = +m[1]; overStock(order.item, boxes); return; }
     if (/closed/.test(text)) { soldOut(true); return; }   // 화면을 열어 둔 채 마감 시각이 지남
-    if (/early/.test(text)) { alert("한라봉 주문은 1월 15일 오전 9시부터 받아요."); return; }   // 손님 기기 시계가 빠른 경우
+    if (/early/.test(text)) { alert("아직 한라봉 주문을 받지 않고 있어요."); return; }   // 손님 기기 시계가 빠른 경우
     alert(/dup/.test(text) ? "방금 같은 번호로 주문이 들어왔어요. 1분 뒤에 다시 시도해 주세요."
                            : "주문이 접수되지 않았어요. 입력 내용을 확인하고 다시 시도해 주세요.");
     return;
